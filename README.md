@@ -8,6 +8,8 @@ Flipit is a flashcard app for students to create decks for their courses and fil
 ![Home in dark mode](docs/home-dark.png)
 <img src="docs/decks-tab.png" alt="Decks tab" width="316">
 <img src="docs/progress-tab.png" alt="Progress tab" width="316">
+<img src="docs/decks-tab-dark.png" alt="Decks tab in dark mode" width="316">
+<img src="docs/progress-tab-dark.png" alt="Progress tab in dark mode" width="316">
 
 
 
