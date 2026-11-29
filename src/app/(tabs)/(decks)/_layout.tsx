@@ -4,6 +4,9 @@ import { useTheme } from "@/hooks/use-theme";
 import { Link, Stack } from "expo-router";
 import { View } from "react-native";
 
+// /deck/4 opened by address gets the list underneath it, so the back arrow works
+export const unstable_settings = { initialRouteName: "index" };
+
 export default function DecksLayout() {
   const theme = useTheme();
   const headerOptions = useHeaderOptions();

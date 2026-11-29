@@ -17,6 +17,9 @@ import { useHeaderOptions } from "@/hooks/use-header-options";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
+// a screen opened by address (/new-deck) gets the tabs underneath it
+export const unstable_settings = { initialRouteName: "(tabs)" };
+
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
   return (
