@@ -6,8 +6,8 @@ Flipit is a flashcard app for students to create decks for their courses and fil
 
 ![Home in light mode](docs/home-light.png)
 ![Home in dark mode](docs/home-dark.png)
-![Decks tab](docs/decks-tab.png)
-![Progress tab](docs/progress-tab.png)
+<img src="docs/decks-tab.png" alt="Decks tab" width="316">
+<img src="docs/progress-tab.png" alt="Progress tab" width="316">
 
 
 
