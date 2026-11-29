@@ -1,13 +1,92 @@
-import { FontSize, Spacing } from "@/constants/theme";
+import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { decks } from "@/data/decks";
 import { useTheme } from "@/hooks/use-theme";
-import { Text, View } from "react-native";
+import type { Mastery } from "@/types";
+import { Link } from "expo-router";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-// Minimal screen so the Progress tab resolves; real content comes in Task 5.
+const LEVELS: Mastery[] = ["new", "learning", "mastered"];
+
 export default function ProgressScreen() {
   const theme = useTheme();
+
+  const totalCards = decks.reduce((sum, deck) => sum + deck.cardCount, 0);
+  const biggest = decks.reduce((a, b) => (b.cardCount > a.cardCount ? b : a));
+
+  // cards (not decks) at each mastery level
+  const cardsByLevel = LEVELS.map((level) => ({
+    level,
+    cards: decks
+      .filter((deck) => deck.mastery === level)
+      .reduce((sum, deck) => sum + deck.cardCount, 0),
+  }));
+
   return (
-    <View style={{ flex: 1, padding: Spacing.md, backgroundColor: theme.background }}>
-      <Text style={{ color: theme.text, fontSize: FontSize.title }}>Progress</Text>
-    </View>
+    <ScrollView contentContainerStyle={styles.scroll}>
+      <View style={styles.totals}>
+        <Text style={[styles.hero, { color: theme.primary }]}>{totalCards}</Text>
+        <Text style={{ color: theme.muted, fontSize: FontSize.body }}>
+          cards in {decks.length} decks
+        </Text>
+      </View>
+
+      <View
+        style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+      >
+        <Text style={[styles.heading, { color: theme.text }]}>Cards by level</Text>
+        {cardsByLevel.map(({ level, cards }) => (
+          <View key={level} style={styles.barRow}>
+            <View style={styles.barLabels}>
+              <Text style={{ color: theme.text, fontSize: FontSize.body }}>{level}</Text>
+              <Text style={{ color: theme.muted, fontSize: FontSize.body }}>{cards}</Text>
+            </View>
+            <View style={[styles.track, { backgroundColor: theme.border }]}>
+              <View
+                style={[
+                  styles.fill,
+                  {
+                    backgroundColor: theme.primary,
+                    width: `${totalCards ? (cards / totalCards) * 100 : 0}%`,
+                  },
+                ]}
+              />
+            </View>
+          </View>
+        ))}
+      </View>
+
+      <View
+        style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+      >
+        <Text style={[styles.heading, { color: theme.text }]}>Biggest deck</Text>
+        <Text style={{ color: theme.text, fontSize: FontSize.body }}>
+          {biggest.title} · {biggest.cardCount} cards
+        </Text>
+        <Link
+          href={{ pathname: "/deck/[id]", params: { id: biggest.id } }}
+          style={[styles.link, { color: theme.primary }]}
+        >
+          Open deck
+        </Link>
+      </View>
+    </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  scroll: { padding: Spacing.md, gap: Spacing.md },
+  totals: { alignItems: "center", paddingVertical: Spacing.md },
+  hero: { fontSize: 48, fontWeight: "bold" },
+  card: {
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+  },
+  heading: { fontSize: FontSize.title, fontWeight: "bold" },
+  barRow: { gap: Spacing.xs },
+  barLabels: { flexDirection: "row", justifyContent: "space-between" },
+  track: { height: 8, borderRadius: Radius.pill, overflow: "hidden" },
+  fill: { height: 8, borderRadius: Radius.pill },
+  link: { fontSize: FontSize.body, fontWeight: "600" },
+});
