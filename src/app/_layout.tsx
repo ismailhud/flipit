@@ -1,3 +1,18 @@
+/*
+Navigator tree
+
+Root Stack
+├── (tabs)                      NativeTabs, no header of its own
+│   ├── (decks)                 Stack       tab "Decks"
+│   │   ├── index               /           list of decks
+│   │   └── deck/[id]           /deck/4     deck details
+│   └── progress                Stack       tab "Progress"
+│       └── index               /progress   totals and biggest deck
+├── about                       /about      pushed over the tabs
+├── new-deck                    /new-deck   modal over the tabs
+└── +not-found                  wrong addresses
+*/
+
 import { FontSize } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { Link, Stack } from "expo-router";
