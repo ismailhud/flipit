@@ -20,19 +20,19 @@ npx expo start
 
 ## Features
 
-- [x] List of decks (fake API with mock data)
-- [x] Deck details screen (`/deck/[id]`) opened from the list
-- [x] About screen and a not-found screen for wrong addresses
-- [x] Shared theme with light and dark mode
-- [x] Responsive layout (1, 2 or 3 columns)
-- [x] FlatList with header, empty, loading and error states
-- [x] Pull-to-refresh
-- [x] Filter and sort chips
-- [x] Long press to delete a deck
-- [ ] Add and edit decks and cards
-- [ ] Quiz mode with card flip
-- [x] Two tabs (Decks, Progress), each with its own Stack, and a New deck modal
-- [x] Progress tab with totals, cards by level and a link to the biggest deck
-- [ ] Login and data in Supabase
-- [ ] Card photos and haptic feedback
-- [ ] Android APK
+- ✅ List of decks (fake API with mock data)
+- ✅ Deck details screen (`/deck/[id]`) opened from the list
+- ✅ About screen and a not-found screen for wrong addresses
+- ✅ Shared theme with light and dark mode
+- ✅ Responsive layout (1, 2 or 3 columns)
+- ✅ FlatList with header, empty, loading and error states
+- ✅ Pull-to-refresh
+- ✅ Filter and sort chips
+- ✅ Long press to delete a deck
+- 🔲 Add and edit decks and cards
+- 🔲 Quiz mode with card flip
+- ✅ Two tabs (Decks, Progress), each with its own Stack, and a New deck modal
+- ✅ Progress tab with totals, cards by level and a link to the biggest deck
+- 🔲 Login and data in Supabase
+- 🔲 Card photos and haptic feedback
+- 🔲 Android APK
