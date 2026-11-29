@@ -13,37 +13,18 @@ Root Stack
 └── +not-found                  wrong addresses
 */
 
-import { FontSize } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { Link, Stack } from "expo-router";
+import { useHeaderOptions } from "@/hooks/use-header-options";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 export default function RootLayout() {
-  const theme = useTheme();
+  const headerOptions = useHeaderOptions();
   return (
     <>
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: theme.background },
-          headerTintColor: theme.text,
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: theme.background },
-        }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{
-            title: "My decks",
-            headerRight: () => (
-              <Link href="/about" style={{ color: theme.primary, fontSize: FontSize.body }}>
-                About
-              </Link>
-            ),
-          }}
-        />
+      <Stack screenOptions={headerOptions}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen name="deck/[id]" options={{ title: "" }} />
       </Stack>
     </>
   );
