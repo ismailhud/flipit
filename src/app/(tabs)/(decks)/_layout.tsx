@@ -1,7 +1,8 @@
-import { FontSize } from "@/constants/theme";
+import { FontSize, Spacing } from "@/constants/theme";
 import { useHeaderOptions } from "@/hooks/use-header-options";
 import { useTheme } from "@/hooks/use-theme";
 import { Link, Stack } from "expo-router";
+import { View } from "react-native";
 
 export default function DecksLayout() {
   const theme = useTheme();
@@ -13,9 +14,14 @@ export default function DecksLayout() {
         options={{
           title: "My decks",
           headerRight: () => (
-            <Link href="/about" style={{ color: theme.primary, fontSize: FontSize.body }}>
-              About
-            </Link>
+            <View style={{ flexDirection: "row", gap: Spacing.md }}>
+              <Link href="/new-deck" style={{ color: theme.primary, fontSize: FontSize.body }}>
+                Add
+              </Link>
+              <Link href="/about" style={{ color: theme.primary, fontSize: FontSize.body }}>
+                About
+              </Link>
+            </View>
           ),
         }}
       />
