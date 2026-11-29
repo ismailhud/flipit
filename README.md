@@ -27,7 +27,8 @@ npx expo start
 - [x] Long press to delete a deck
 - [ ] Add and edit decks and cards
 - [ ] Quiz mode with card flip
-- [ ] Tabs (Decks, Profile) and a modal
+- [x] Two tabs (Decks, Progress), each with its own Stack, and a New deck modal
+- [x] Progress tab with totals, cards by level and a link to the biggest deck
 - [ ] Login and data in Supabase
 - [ ] Card photos and haptic feedback
 - [ ] Android APK
