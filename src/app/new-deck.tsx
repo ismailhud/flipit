@@ -3,6 +3,7 @@ import { useTheme } from "@/hooks/use-theme";
 import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import type { DeckFormValues, Mastery } from "@/types";
+import { validateDeck } from "@/utils/validate";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
@@ -40,7 +41,14 @@ export default function NewDeckScreen() {
     setValues((v) => ({ ...v, [key]: value }));
   }
 
+  // computed on every render, never stored; shown only after the first Save
+  const [submitted, setSubmitted] = useState(false);
+  const errors = validateDeck(values);
+  const shown = submitted ? errors : {};
+
   function save() {
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) return;
     console.log(values);
   }
 
@@ -70,6 +78,7 @@ export default function NewDeckScreen() {
       <FormField
         label="Title"
         value={values.title}
+        error={shown.title}
         onChangeText={(t) => set("title", t)}
         placeholder="SQL Basics"
         autoCapitalize="words"
@@ -81,6 +90,7 @@ export default function NewDeckScreen() {
         ref={courseRef}
         label="Course"
         value={values.course}
+        error={shown.course}
         onChangeText={(t) => set("course", t)}
         placeholder="Databases"
         autoCapitalize="words"
@@ -92,6 +102,7 @@ export default function NewDeckScreen() {
         ref={dateRef}
         label="Created on (YYYY-MM-DD)"
         value={values.createdAt}
+        error={shown.createdAt}
         onChangeText={(t) => set("createdAt", t)}
         placeholder="2026-10-02"
         keyboardType="numbers-and-punctuation"
@@ -105,6 +116,7 @@ export default function NewDeckScreen() {
         ref={cardsRef}
         label="Cards"
         value={values.cardCount}
+        error={shown.cardCount}
         onChangeText={(t) => set("cardCount", t)}
         placeholder="24"
         keyboardType="number-pad"
@@ -122,6 +134,11 @@ export default function NewDeckScreen() {
             />
           ))}
         </View>
+        {shown.mastery ? (
+          <Text style={[styles.error, { color: theme.danger }]}>
+            {shown.mastery}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.switchRow}>
         <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
@@ -137,6 +154,7 @@ export default function NewDeckScreen() {
           label="Notes"
           value={values.notes}
           onChangeText={(t) => set("notes", t)}
+          error={shown.notes}
           placeholder="What is this deck for?"
           multiline
           style={styles.notes}
@@ -157,6 +175,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: Spacing.lg, gap: Spacing.md },
   group: { gap: Spacing.xs },
   label: { fontSize: FontSize.small, fontWeight: "600" },
+  error: { fontSize: FontSize.small },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   switchRow: {
     flexDirection: "row",
