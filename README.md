@@ -18,6 +18,20 @@ Flipit is a flashcard app for students to create decks for their courses and fil
 npm install
 npx expo start
 
+## Deck form
+
+| Field | Input | Keyboard | Rule |
+| --- | --- | --- | --- |
+| Title | text | default, capitalise words, Next | Required, not only spaces, at most 40 characters |
+| Course | text | default, capitalise words, Next | Required, not only spaces |
+| Mastery | choice (chips: new, learning, mastered) | none | One must be chosen |
+| Add notes | switch | none | Shows the notes field when on |
+| Notes | text (multiline), only when the switch is on | default, sentences | Required when shown, at most 200 characters |
+| Created on | text, YYYY-MM-DD | numbers and punctuation, Next | Must be a real date, not in the future |
+| Cards | number | number pad (last in the Next chain) | Whole number from 0 to 500 (a decimal such as `11,5` is rejected with a message) |
+
+The id and the cover image are filled in by the app, not by the user.
+
 ## Features
 
 - ✅ List of decks (fake API with mock data)
