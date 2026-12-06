@@ -75,11 +75,14 @@ export default function DeckForm({
   return (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior="padding"
+      // Android: pad the view by the keyboard height. iOS: the ScrollView below
+      // adjusts itself, which also works inside a modal sheet.
+      behavior={Platform.OS === "ios" ? undefined : "padding"}
       keyboardVerticalOffset={headerHeight}
     >
       <ScrollView
         contentContainerStyle={styles.container}
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
       >
