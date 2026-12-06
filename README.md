@@ -15,8 +15,12 @@ Flipit is a flashcard app for students to create decks for their courses and fil
 
 ## Run the project
 
+```bash
 npm install
 npx expo start
+```
+
+Scan the QR code with Expo Go on your phone. Test the form on a real phone: the web version has no on-screen keyboard.
 
 ## Deck form
 
@@ -32,6 +36,15 @@ npx expo start
 
 The id and the cover image are filled in by the app, not by the user.
 
+### How the form works
+
+- `src/components/DeckForm.tsx` is one form used by both the **New deck** modal (`/new-deck`) and the **Edit deck** modal (`/edit-deck/[id]`). The screen passes `initialValues`, `submitLabel` and `onSubmit`.
+- `src/components/FormField.tsx` is a label, an input and an error message, styled for light and dark mode.
+- `src/utils/validate.ts` holds the pure `validateDeck(values, todayDate)` function. Errors are computed on every render and shown only after the first press of Save; the Save button is never disabled.
+- Saving shows a spinner and ignores a second tap, so a double tap creates only one deck.
+- The form sits in a `KeyboardAvoidingView` with a `ScrollView`, so the keyboard never covers the last field or the Save button.
+- An unknown deck id on the edit screen shows "Deck not found" instead of an empty form.
+
 ## Features
 
 - ✅ List of decks (fake API with mock data)
@@ -46,7 +59,7 @@ The id and the cover image are filled in by the app, not by the user.
 - ✅ Create and edit decks with one validated form (right keyboards, Next key, keyboard-safe layout, no double saves)
 - 🔲 Add and edit cards inside a deck
 - 🔲 Quiz mode with card flip
-- ✅ Two tabs (Decks, Progress), each with its own Stack, and a New deck modal
+- ✅ Two tabs (Decks, Progress), each with its own Stack, and a New deck modal and an Edit deck modal
 - ✅ Progress tab with totals, cards by level and a link to the biggest deck
 - 🔲 Login and data in Supabase
 - 🔲 Card photos and haptic feedback
