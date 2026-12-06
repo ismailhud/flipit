@@ -11,6 +11,9 @@ export type Deck = {
   description?: string;
 };
 
+// A deck before the server gives it an id
+export type DeckInput = Omit<Deck, "id">;
+
 // What the form holds: every text value is a string, the choice is empty at the start
 export type DeckFormValues = {
   title: string;

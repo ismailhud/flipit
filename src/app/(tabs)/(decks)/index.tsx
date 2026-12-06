@@ -6,8 +6,8 @@ import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { fetchDecks } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
 import type { Deck, Mastery } from "@/types";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -41,7 +41,9 @@ export default function HomeScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("none");
 
-  useEffect(() => {
+  // runs on every focus, so the list reloads when the modal closes
+  useFocusEffect(
+    useCallback(() => {
     let ignore = false;
 
     async function load() {
@@ -62,7 +64,8 @@ export default function HomeScreen() {
     return () => {
       ignore = true;
     };
-  }, [attempt]);
+    }, [attempt]),
+  );
 
   function retry() {
     setStatus("loading");

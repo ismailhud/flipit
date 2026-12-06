@@ -1,4 +1,4 @@
-import type { Deck } from "@/types";
+import type { Deck, DeckInput } from "@/types";
 import { decks } from "./decks";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -8,9 +8,18 @@ export async function fetchDecks(
 ): Promise<Deck[]> {
   await wait(800);
   if (options.fail) throw new Error("Could not load decks");
-  return decks;
+  return [...decks]; // a new array, so React sees a change
 }
 
 export function getDeck(id: string): Deck | undefined {
   return decks.find((deck) => deck.id === id);
+}
+
+// fake server: wait, give the deck an id, put it first in the array
+export async function saveDeck(input: DeckInput): Promise<Deck> {
+  await wait(600);
+  const nextId = Math.max(0, ...decks.map((deck) => Number(deck.id))) + 1;
+  const deck: Deck = { ...input, id: String(nextId) };
+  decks.unshift(deck);
+  return deck;
 }

@@ -3,11 +3,15 @@ import { useTheme } from "@/hooks/use-theme";
 import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import type { DeckFormValues, Mastery } from "@/types";
+import { saveDeck } from "@/data/api";
+import { toDeckInput } from "@/utils/deck-form";
 import { validateDeck } from "@/utils/validate";
 import { Stack, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -51,10 +55,24 @@ export default function NewDeckScreen() {
   const errors = validateDeck(values);
   const shown = submitted ? errors : {};
 
-  function save() {
+  // a ref blocks a second tap in the same moment, before the state has updated
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+
+  async function save() {
+    if (savingRef.current) return;
     setSubmitted(true);
     if (Object.keys(errors).length > 0) return;
-    console.log(values);
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      await saveDeck(toDeckInput(values));
+      close();
+    } catch {
+      Alert.alert("Could not save", "Please try again.");
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   // used by both Cancel and Done; opened directly (new tab, deep link) there is nothing to go back to
@@ -176,10 +194,16 @@ export default function NewDeckScreen() {
       ) : null}
       <Pressable
         onPress={save}
+        disabled={saving}
         accessibilityRole="button"
+        accessibilityState={{ busy: saving }}
         style={[styles.button, { backgroundColor: theme.primary }]}
       >
-        <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
+        {saving ? (
+          <ActivityIndicator color={theme.onPrimary} />
+        ) : (
+          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
+        )}
       </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -201,6 +225,8 @@ const styles = StyleSheet.create({
   notes: { minHeight: 96, textAlignVertical: "top", paddingTop: Spacing.sm },
   button: {
     alignSelf: "flex-start",
+    alignItems: "center",
+    minWidth: 96,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
