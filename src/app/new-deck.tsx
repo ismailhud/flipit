@@ -1,11 +1,33 @@
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import FormField from "@/components/FormField";
+import type { DeckFormValues } from "@/types";
 import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+
+const emptyValues: DeckFormValues = {
+  title: "",
+  course: "",
+  createdAt: "",
+  cardCount: "",
+  mastery: null,
+  addNotes: false,
+  notes: "",
+};
 
 export default function NewDeckScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const [values, setValues] = useState<DeckFormValues>(emptyValues);
+
+  function set<K extends keyof DeckFormValues>(key: K, value: DeckFormValues[K]) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
+
+  function save() {
+    console.log(values);
+  }
 
   // used by both Cancel and Done; opened directly (new tab, deep link) there is nothing to go back to
   function close() {
@@ -30,15 +52,36 @@ export default function NewDeckScreen() {
           ),
         }}
       />
-      <Text style={{ color: theme.text, fontSize: FontSize.body }}>
-        The form for creating a deck arrives in Week 9.
-      </Text>
+      <FormField
+        label="Title"
+        value={values.title}
+        onChangeText={(t) => set("title", t)}
+        placeholder="SQL Basics"
+      />
+      <FormField
+        label="Course"
+        value={values.course}
+        onChangeText={(t) => set("course", t)}
+        placeholder="Databases"
+      />
+      <FormField
+        label="Created on (YYYY-MM-DD)"
+        value={values.createdAt}
+        onChangeText={(t) => set("createdAt", t)}
+        placeholder="2026-10-02"
+      />
+      <FormField
+        label="Cards"
+        value={values.cardCount}
+        onChangeText={(t) => set("cardCount", t)}
+        placeholder="24"
+      />
       <Pressable
-        onPress={close}
+        onPress={save}
         accessibilityRole="button"
         style={[styles.button, { backgroundColor: theme.primary }]}
       >
-        <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Done</Text>
+        <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
       </Pressable>
     </View>
   );
