@@ -3,7 +3,15 @@ import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { getDeck } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate } from "@/utils/format";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import type { Deck } from "@/types";
+import {
+  Link,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import { useCallback, useState } from "react";
 import {
     Image,
     Pressable,
@@ -19,7 +27,14 @@ export default function DeckDetailsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const deck = getDeck(id);
+  const [deck, setDeck] = useState<Deck | undefined>(() => getDeck(id));
+
+  // read the deck again every time the screen is focused, e.g. after the edit modal closes
+  useFocusEffect(
+    useCallback(() => {
+      setDeck(getDeck(id));
+    }, [id]),
+  );
 
   function backToList() {
     // opened directly (new tab, deep link): there is no screen to go back to
@@ -55,7 +70,19 @@ export default function DeckDetailsScreen() {
         { paddingBottom: Spacing.md + insets.bottom },
       ]}
     >
-      <Stack.Screen options={{ title: deck.title }} />
+      <Stack.Screen
+        options={{
+          title: deck.title,
+          headerRight: () => (
+            <Link
+              href={{ pathname: "/edit-deck/[id]", params: { id: deck.id } }}
+              style={{ color: theme.primary, fontSize: FontSize.body }}
+            >
+              Edit
+            </Link>
+          ),
+        }}
+      />
       <View style={styles.content}>
         <Image
           source={{ uri: deck.coverUrl }}

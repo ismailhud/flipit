@@ -23,3 +23,14 @@ export async function saveDeck(input: DeckInput): Promise<Deck> {
   decks.unshift(deck);
   return deck;
 }
+
+
+// fake server: wait, then replace the deck with the same id
+export async function updateDeck(id: string, input: DeckInput): Promise<Deck> {
+  await wait(600);
+  const index = decks.findIndex((deck) => deck.id === id);
+  if (index === -1) throw new Error("Deck not found");
+  const deck: Deck = { ...input, id };
+  decks[index] = deck;
+  return deck;
+}

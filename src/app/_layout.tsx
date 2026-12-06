@@ -32,6 +32,10 @@ export default function RootLayout() {
           name="new-deck"
           options={{ presentation: "modal", title: "New deck" }}
         />
+        <Stack.Screen
+          name="edit-deck/[id]"
+          options={{ presentation: "modal", title: "Edit deck" }}
+        />
       </Stack>
     </>
   );
