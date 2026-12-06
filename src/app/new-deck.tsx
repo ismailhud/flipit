@@ -3,8 +3,14 @@ import { useTheme } from "@/hooks/use-theme";
 import FormField from "@/components/FormField";
 import type { DeckFormValues } from "@/types";
 import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  type TextInputInstance,
+  View,
+} from "react-native";
 
 const emptyValues: DeckFormValues = {
   title: "",
@@ -20,6 +26,11 @@ export default function NewDeckScreen() {
   const theme = useTheme();
   const router = useRouter();
   const [values, setValues] = useState<DeckFormValues>(emptyValues);
+
+  // refs for the Next chain: title -> course -> date -> cards
+  const courseRef = useRef<TextInputInstance>(null);
+  const dateRef = useRef<TextInputInstance>(null);
+  const cardsRef = useRef<TextInputInstance>(null);
 
   function set<K extends keyof DeckFormValues>(key: K, value: DeckFormValues[K]) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -57,24 +68,43 @@ export default function NewDeckScreen() {
         value={values.title}
         onChangeText={(t) => set("title", t)}
         placeholder="SQL Basics"
+        autoCapitalize="words"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => courseRef.current?.focus()}
       />
       <FormField
+        ref={courseRef}
         label="Course"
         value={values.course}
         onChangeText={(t) => set("course", t)}
         placeholder="Databases"
+        autoCapitalize="words"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => dateRef.current?.focus()}
       />
       <FormField
+        ref={dateRef}
         label="Created on (YYYY-MM-DD)"
         value={values.createdAt}
         onChangeText={(t) => set("createdAt", t)}
         placeholder="2026-10-02"
+        keyboardType="numbers-and-punctuation"
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => cardsRef.current?.focus()}
       />
       <FormField
+        ref={cardsRef}
         label="Cards"
         value={values.cardCount}
         onChangeText={(t) => set("cardCount", t)}
         placeholder="24"
+        keyboardType="number-pad"
+        returnKeyType="done"
       />
       <Pressable
         onPress={save}
