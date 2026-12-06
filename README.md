@@ -43,7 +43,8 @@ The id and the cover image are filled in by the app, not by the user.
 - ✅ Pull-to-refresh
 - ✅ Filter and sort chips
 - ✅ Long press to delete a deck
-- 🔲 Add and edit decks and cards
+- ✅ Create and edit decks with one validated form (right keyboards, Next key, keyboard-safe layout, no double saves)
+- 🔲 Add and edit cards inside a deck
 - 🔲 Quiz mode with card flip
 - ✅ Two tabs (Decks, Progress), each with its own Stack, and a New deck modal
 - ✅ Progress tab with totals, cards by level and a link to the biggest deck
