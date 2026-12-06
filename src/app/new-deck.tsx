@@ -1,16 +1,20 @@
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
-import type { DeckFormValues } from "@/types";
+import type { DeckFormValues, Mastery } from "@/types";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   type TextInputInstance,
   View,
 } from "react-native";
+
+const LEVELS: Mastery[] = ["new", "learning", "mastered"];
 
 const emptyValues: DeckFormValues = {
   title: "",
@@ -106,6 +110,38 @@ export default function NewDeckScreen() {
         keyboardType="number-pad"
         returnKeyType="done"
       />
+      <View style={styles.group}>
+        <Text style={[styles.label, { color: theme.text }]}>Mastery</Text>
+        <View style={styles.chips}>
+          {LEVELS.map((level) => (
+            <FilterChip
+              key={level}
+              label={level}
+              selected={values.mastery === level}
+              onPress={() => set("mastery", level)}
+            />
+          ))}
+        </View>
+      </View>
+      <View style={styles.switchRow}>
+        <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
+        <Switch
+          value={values.addNotes}
+          onValueChange={(on) => set("addNotes", on)}
+          trackColor={{ true: theme.primary }}
+          accessibilityLabel="Add notes"
+        />
+      </View>
+      {values.addNotes ? (
+        <FormField
+          label="Notes"
+          value={values.notes}
+          onChangeText={(t) => set("notes", t)}
+          placeholder="What is this deck for?"
+          multiline
+          style={styles.notes}
+        />
+      ) : null}
       <Pressable
         onPress={save}
         accessibilityRole="button"
@@ -119,6 +155,15 @@ export default function NewDeckScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: Spacing.lg, gap: Spacing.md },
+  group: { gap: Spacing.xs },
+  label: { fontSize: FontSize.small, fontWeight: "600" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  notes: { minHeight: 96, textAlignVertical: "top", paddingTop: Spacing.sm },
   button: {
     alignSelf: "flex-start",
     paddingHorizontal: Spacing.lg,
