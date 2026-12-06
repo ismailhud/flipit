@@ -5,9 +5,13 @@ import FormField from "@/components/FormField";
 import type { DeckFormValues, Mastery } from "@/types";
 import { validateDeck } from "@/utils/validate";
 import { Stack, useRouter } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -30,6 +34,7 @@ const emptyValues: DeckFormValues = {
 export default function NewDeckScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<DeckFormValues>(emptyValues);
 
   // refs for the Next chain: title -> course -> date -> cards
@@ -62,7 +67,16 @@ export default function NewDeckScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+      >
       <Stack.Screen
         options={{
           title: "New deck",
@@ -167,12 +181,14 @@ export default function NewDeckScreen() {
       >
         <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
       </Pressable>
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: Spacing.lg, gap: Spacing.md },
+  flex: { flex: 1 },
+  container: { padding: Spacing.lg, gap: Spacing.md },
   group: { gap: Spacing.xs },
   label: { fontSize: FontSize.small, fontWeight: "600" },
   error: { fontSize: FontSize.small },
