@@ -80,3 +80,7 @@ The id and the cover image are filled in by the app, not by the user.
 | `deck` (details) | Copy of one deck, re-read on focus                       | Deck details                                      | Removed: read from the store with `useDeck(id)` |
 
 Only data that more than one screen needs is global. Everything else stays in the screen that uses it.
+
+### Why one selector must not return a new object
+
+`useDecksStore((s) => ({ decks: s.decks, status: s.status }))` builds a new object on every call, and Zustand compares the result with `===`, so it always looks changed and re-renders forever ("Maximum update depth exceeded"). Selecting one value per selector, or wrapping the selector in `useShallow` so the fields are compared one by one, fixes it.

@@ -11,13 +11,17 @@ import {
   Text,
   View,
 } from "react-native";
+import { useShallow } from "zustand/react/shallow";
 
 const LEVELS: Mastery[] = ["new", "learning", "mastered"];
 
 export default function ProgressScreen() {
   const theme = useTheme();
-  const decks = useDecksStore((s) => s.decks);
-  const status = useDecksStore((s) => s.status);
+  // useShallow compares decks and status one by one, so a new object
+  // with the same values does not count as a change
+  const { decks, status } = useDecksStore(
+    useShallow((s) => ({ decks: s.decks, status: s.status })),
+  );
 
   if (status !== "ready") {
     return (
