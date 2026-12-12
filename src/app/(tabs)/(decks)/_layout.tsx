@@ -5,7 +5,7 @@ import { Link, Stack } from "expo-router";
 import { View } from "react-native";
 
 // /deck/4 opened by address gets the list underneath it, so the back arrow works
-export const unstable_settings = { initialRouteName: "index" };
+export const unstable_settings = { anchor: "index" };
 
 export default function DecksLayout() {
   const theme = useTheme();
@@ -18,10 +18,16 @@ export default function DecksLayout() {
           title: "My decks",
           headerRight: () => (
             <View style={{ flexDirection: "row", gap: Spacing.md }}>
-              <Link href="/new-deck" style={{ color: theme.primary, fontSize: FontSize.body }}>
+              <Link
+                href="/new-deck"
+                style={{ color: theme.primary, fontSize: FontSize.body }}
+              >
                 Add
               </Link>
-              <Link href="/about" style={{ color: theme.primary, fontSize: FontSize.body }}>
+              <Link
+                href="/about"
+                style={{ color: theme.primary, fontSize: FontSize.body }}
+              >
                 About
               </Link>
             </View>
