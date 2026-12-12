@@ -3,11 +3,11 @@ import EmptyState from "@/components/EmptyState";
 import FilterChip from "@/components/FilterChip";
 import SummaryRow from "@/components/SummaryRow";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { fetchDecks } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useDecksStore } from "@/store/decks-store";
 import type { Deck, Mastery } from "@/types";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -21,7 +21,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-type Status = "loading" | "error" | "ready";
 type Filter = "all" | Mastery;
 type Sort = "none" | "newest" | "cards";
 
@@ -34,58 +33,26 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const [listWidth, setListWidth] = useState(0);
 
-  const [decks, setDecks] = useState<Deck[]>([]);
-  const [status, setStatus] = useState<Status>("loading");
-  const [attempt, setAttempt] = useState(0);
+  // shared data comes from the store, one selector per value
+  const decks = useDecksStore((s) => s.decks);
+  const status = useDecksStore((s) => s.status);
+  const load = useDecksStore((s) => s.load);
+  const refreshDecks = useDecksStore((s) => s.refresh);
+
+  // local: only this screen needs them
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("none");
 
-  // runs on every focus, so the list reloads when the modal closes
-  useFocusEffect(
-    useCallback(() => {
-    let ignore = false;
-
-    async function load() {
-      try {
-        const data = await fetchDecks();
-        if (!ignore) {
-          setDecks(data);
-          setStatus("ready");
-        }
-      } catch {
-        if (!ignore) {
-          setStatus("error");
-        }
-      }
-    }
-
-    load();
-    return () => {
-      ignore = true;
-    };
-    }, [attempt]),
-  );
-
-  function retry() {
-    setStatus("loading");
-    setAttempt((a) => a + 1);
-  }
-
   async function refresh() {
     setRefreshing(true);
-    try {
-      const data = await fetchDecks();
-      setDecks(data);
-    } catch {
-      // keep the old items if the refresh fails
-    } finally {
-      setRefreshing(false);
-    }
+    await refreshDecks();
+    setRefreshing(false);
   }
 
   function removeDeck(id: string) {
-    setDecks((list) => list.filter((deck) => deck.id !== id));
+    // Task 4 replaces this with the store's deleteDeck action
+    console.log("delete", id);
   }
 
   function confirmDelete(deck: Deck) {
@@ -123,7 +90,8 @@ export default function HomeScreen() {
     (available - (columns - 1) * Spacing.md) / columns,
   );
 
-  if (status === "loading") {
+  // 'idle' means loading has not started yet, so it gets the spinner too
+  if (status === "idle" || status === "loading") {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -138,7 +106,7 @@ export default function HomeScreen() {
           Could not load decks
         </Text>
         <Pressable
-          onPress={retry}
+          onPress={load}
           accessibilityRole="button"
           style={[styles.button, { backgroundColor: theme.primary }]}
         >
