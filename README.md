@@ -11,8 +11,6 @@ Flipit is a flashcard app for students to create decks for their courses and fil
 <img src="docs/decks-tab-dark.png" alt="Decks tab in dark mode" width="320">
 <img src="docs/progress-tab-dark.png" alt="Progress tab in dark mode" width="320">
 
-
-
 ## Run the project
 
 ```bash
@@ -24,15 +22,15 @@ Scan the QR code with Expo Go on your phone. Test the form on a real phone: the 
 
 ## Deck form
 
-| Field | Input | Keyboard | Rule |
-| --- | --- | --- | --- |
-| Title | text | default, capitalise words, Next | Required, not only spaces, at most 40 characters |
-| Course | text | default, capitalise words, Next | Required, not only spaces |
-| Mastery | choice (chips: new, learning, mastered) | none | One must be chosen |
-| Add notes | switch | none | Shows the notes field when on |
-| Notes | text (multiline), only when the switch is on | default, sentences | Required when shown, at most 200 characters |
-| Created on | text, YYYY-MM-DD | numbers and punctuation, Next | Must be a real date, not in the future |
-| Cards | number | number pad (last in the Next chain) | Whole number from 0 to 500 (a decimal such as `11,5` is rejected with a message) |
+| Field      | Input                                        | Keyboard                            | Rule                                                                             |
+| ---------- | -------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------- |
+| Title      | text                                         | default, capitalise words, Next     | Required, not only spaces, at most 40 characters                                 |
+| Course     | text                                         | default, capitalise words, Next     | Required, not only spaces                                                        |
+| Mastery    | choice (chips: new, learning, mastered)      | none                                | One must be chosen                                                               |
+| Add notes  | switch                                       | none                                | Shows the notes field when on                                                    |
+| Notes      | text (multiline), only when the switch is on | default, sentences                  | Required when shown, at most 200 characters                                      |
+| Created on | text, YYYY-MM-DD                             | numbers and punctuation, Next       | Must be a real date, not in the future                                           |
+| Cards      | number                                       | number pad (last in the Next chain) | Whole number from 0 to 500 (a decimal such as `11,5` is rejected with a message) |
 
 The id and the cover image are filled in by the app, not by the user.
 
@@ -64,3 +62,21 @@ The id and the cover image are filled in by the app, not by the user.
 - 🔲 Login and data in Supabase
 - 🔲 Card photos and haptic feedback
 - 🔲 Android APK
+
+## State map
+
+| State            | What it is                                               | Used by                                           | Local or global                                 |
+| ---------------- | -------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| `decks`          | The array of decks                                       | Deck list, deck details, edit modal, Progress tab | **Global** (store)                              |
+| `status`         | `'idle' \| 'loading' \| 'error' \| 'ready'` of the decks | Deck list, deck details, edit modal, Progress tab | **Global** (store)                              |
+| `filter`         | Chosen mastery chip                                      | Deck list                                         | Local                                           |
+| `sort`           | Chosen sort chip                                         | Deck list                                         | Local                                           |
+| `refreshing`     | Pull-to-refresh spinner                                  | Deck list                                         | Local                                           |
+| `listWidth`      | Measured list width for the columns                      | Deck list                                         | Local                                           |
+| `values`         | Text, choice and switch values of the form               | Deck form                                         | Local                                           |
+| `submitted`      | Whether Save was pressed once (shows errors)             | Deck form                                         | Local                                           |
+| `saving`         | Save in progress (blocks double taps)                    | Deck form                                         | Local                                           |
+| `attempt`        | Retry counter for loading                                | Deck list                                         | Removed: Try again calls the store's `load`     |
+| `deck` (details) | Copy of one deck, re-read on focus                       | Deck details                                      | Removed: read from the store with `useDeck(id)` |
+
+Only data that more than one screen needs is global. Everything else stays in the screen that uses it.
