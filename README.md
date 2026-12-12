@@ -59,6 +59,7 @@ The id and the cover image are filled in by the app, not by the user.
 - 🔲 Quiz mode with card flip
 - ✅ Two tabs (Decks, Progress), each with its own Stack, and a New deck modal and an Edit deck modal
 - ✅ Progress tab with totals, cards by level and a link to the biggest deck
+- ✅ One Zustand store for the decks: loaded once, read with selectors on every screen, changed only through actions
 - 🔲 Login and data in Supabase
 - 🔲 Card photos and haptic feedback
 - 🔲 Android APK
