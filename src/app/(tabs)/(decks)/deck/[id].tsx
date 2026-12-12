@@ -1,24 +1,17 @@
 import EmptyState from "@/components/EmptyState";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { getDeck } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useDeck, useDecksStore } from "@/store/decks-store";
 import { formatDate } from "@/utils/format";
-import type { Deck } from "@/types";
+import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
-  Link,
-  Stack,
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
-import { useCallback, useState } from "react";
-import {
-    Image,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -27,14 +20,9 @@ export default function DeckDetailsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [deck, setDeck] = useState<Deck | undefined>(() => getDeck(id));
-
-  // read the deck again every time the screen is focused, e.g. after the edit modal closes
-  useFocusEffect(
-    useCallback(() => {
-      setDeck(getDeck(id));
-    }, [id]),
-  );
+  // read from the store: an edit shows up here at once, no reloading
+  const deck = useDeck(id);
+  const status = useDecksStore((s) => s.status);
 
   function backToList() {
     // opened directly (new tab, deep link): there is no screen to go back to
@@ -43,6 +31,16 @@ export default function DeckDetailsScreen() {
     } else {
       router.replace("/");
     }
+  }
+
+  // opened by address: wait for the first load before saying "not found"
+  if (status !== "ready") {
+    return (
+      <View style={styles.center}>
+        <Stack.Screen options={{ title: "" }} />
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
   }
 
   if (!deck) {
@@ -141,6 +139,7 @@ export default function DeckDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
   scroll: { padding: Spacing.md },
   content: {
     width: "100%",

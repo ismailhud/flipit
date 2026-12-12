@@ -11,10 +11,6 @@ export async function fetchDecks(
   return [...decks]; // a new array, so React sees a change
 }
 
-export function getDeck(id: string): Deck | undefined {
-  return decks.find((deck) => deck.id === id);
-}
-
 // fake server: wait, give the deck an id, put it first in the array
 export async function saveDeck(input: DeckInput): Promise<Deck> {
   await wait(600);

@@ -59,3 +59,8 @@ export const useDecksStore = create<DecksState>()((set, get) => ({
     set((state) => ({ decks: state.decks.filter((deck) => deck.id !== id) }));
   },
 }));
+
+// one deck by id, or undefined if it is not loaded or does not exist
+export function useDeck(id: string): Deck | undefined {
+  return useDecksStore((state) => state.decks.find((deck) => deck.id === id));
+}

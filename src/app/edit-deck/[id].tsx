@@ -1,19 +1,19 @@
 import DeckForm from "@/components/DeckForm";
 import EmptyState from "@/components/EmptyState";
 import { FontSize } from "@/constants/theme";
-import { getDeck } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
-import { useDecksStore } from "@/store/decks-store";
+import { useDeck, useDecksStore } from "@/store/decks-store";
 import type { DeckFormValues } from "@/types";
 import { toDeckInput, toFormValues } from "@/utils/deck-form";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 export default function EditDeckScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useTheme();
   const router = useRouter();
-  const deck = getDeck(id);
+  const deck = useDeck(id);
+  const status = useDecksStore((s) => s.status);
   const updateDeck = useDecksStore((s) => s.updateDeck);
 
   function close() {
@@ -27,7 +27,7 @@ export default function EditDeckScreen() {
   const cancel = (
     <Stack.Screen
       options={{
-        title: deck ? "Edit deck" : "Not found",
+        title: deck || status !== "ready" ? "Edit deck" : "Not found",
         headerLeft: () => (
           <Pressable onPress={close} accessibilityRole="button" hitSlop={8}>
             <Text style={{ color: theme.primary, fontSize: FontSize.body }}>
@@ -38,6 +38,21 @@ export default function EditDeckScreen() {
       }}
     />
   );
+
+  // opened by address: show the form only once the decks are loaded,
+  // so it starts filled in instead of empty
+  if (status !== "ready") {
+    return (
+      <>
+        {cancel}
+        <View
+          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+        >
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      </>
+    );
+  }
 
   // an unknown id shows a message, never an empty form
   if (!deck) {
