@@ -1,15 +1,50 @@
+import EmptyState from "@/components/EmptyState";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { decks } from "@/data/decks";
 import { useTheme } from "@/hooks/use-theme";
+import { useDecksStore } from "@/store/decks-store";
 import type { Mastery } from "@/types";
 import { Link } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 const LEVELS: Mastery[] = ["new", "learning", "mastered"];
 
 export default function ProgressScreen() {
   const theme = useTheme();
+  const decks = useDecksStore((s) => s.decks);
+  const status = useDecksStore((s) => s.status);
 
+  if (status !== "ready") {
+    return (
+      <View style={styles.center}>
+        {status === "error" ? (
+          <EmptyState
+            title="Could not load decks"
+            message="Try again from the Decks tab."
+          />
+        ) : (
+          <ActivityIndicator size="large" color={theme.primary} />
+        )}
+      </View>
+    );
+  }
+
+  // reduce without a starting value throws on an empty array, so check first
+  if (decks.length === 0) {
+    return (
+      <EmptyState
+        title="No decks yet"
+        message="Add a deck and your progress will appear here."
+      />
+    );
+  }
+
+  // calculated from the store's data during render, never stored
   const totalCards = decks.reduce((sum, deck) => sum + deck.cardCount, 0);
   const biggest = decks.reduce((a, b) => (b.cardCount > a.cardCount ? b : a));
 
@@ -24,21 +59,32 @@ export default function ProgressScreen() {
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
       <View style={styles.totals}>
-        <Text style={[styles.hero, { color: theme.primary }]}>{totalCards}</Text>
+        <Text style={[styles.hero, { color: theme.primary }]}>
+          {totalCards}
+        </Text>
         <Text style={{ color: theme.muted, fontSize: FontSize.body }}>
           cards in {decks.length} decks
         </Text>
       </View>
 
       <View
-        style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+        style={[
+          styles.card,
+          { backgroundColor: theme.card, borderColor: theme.border },
+        ]}
       >
-        <Text style={[styles.heading, { color: theme.text }]}>Cards by level</Text>
+        <Text style={[styles.heading, { color: theme.text }]}>
+          Cards by level
+        </Text>
         {cardsByLevel.map(({ level, cards }) => (
           <View key={level} style={styles.barRow}>
             <View style={styles.barLabels}>
-              <Text style={{ color: theme.text, fontSize: FontSize.body }}>{level}</Text>
-              <Text style={{ color: theme.muted, fontSize: FontSize.body }}>{cards}</Text>
+              <Text style={{ color: theme.text, fontSize: FontSize.body }}>
+                {level}
+              </Text>
+              <Text style={{ color: theme.muted, fontSize: FontSize.body }}>
+                {cards}
+              </Text>
             </View>
             <View style={[styles.track, { backgroundColor: theme.border }]}>
               <View
@@ -56,9 +102,14 @@ export default function ProgressScreen() {
       </View>
 
       <View
-        style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+        style={[
+          styles.card,
+          { backgroundColor: theme.card, borderColor: theme.border },
+        ]}
       >
-        <Text style={[styles.heading, { color: theme.text }]}>Biggest deck</Text>
+        <Text style={[styles.heading, { color: theme.text }]}>
+          Biggest deck
+        </Text>
         <Text style={{ color: theme.text, fontSize: FontSize.body }}>
           {biggest.title} · {biggest.cardCount} cards
         </Text>
@@ -74,6 +125,7 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
   scroll: { padding: Spacing.md, gap: Spacing.md },
   totals: { alignItems: "center", paddingVertical: Spacing.md },
   hero: { fontSize: 48, fontWeight: "bold" },
