@@ -21,7 +21,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 // a screen opened by address (/new-deck) gets the tabs underneath it
-export const unstable_settings = { initialRouteName: "(tabs)" };
+export const unstable_settings = { anchor: "(tabs)" };
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
