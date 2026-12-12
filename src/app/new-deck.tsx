@@ -1,7 +1,7 @@
 import DeckForm from "@/components/DeckForm";
 import { FontSize } from "@/constants/theme";
-import { saveDeck } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useDecksStore } from "@/store/decks-store";
 import type { DeckFormValues } from "@/types";
 import { toDeckInput } from "@/utils/deck-form";
 import { Stack, useRouter } from "expo-router";
@@ -20,6 +20,7 @@ const emptyValues: DeckFormValues = {
 export default function NewDeckScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const addDeck = useDecksStore((s) => s.addDeck);
 
   // opened directly (new tab, deep link) there is nothing to go back to
   function close() {
@@ -31,7 +32,7 @@ export default function NewDeckScreen() {
   }
 
   async function submit(values: DeckFormValues) {
-    await saveDeck(toDeckInput(values));
+    await addDeck(toDeckInput(values));
     close();
   }
 

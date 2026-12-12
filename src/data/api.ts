@@ -24,7 +24,6 @@ export async function saveDeck(input: DeckInput): Promise<Deck> {
   return deck;
 }
 
-
 // fake server: wait, then replace the deck with the same id
 export async function updateDeck(id: string, input: DeckInput): Promise<Deck> {
   await wait(600);
@@ -33,4 +32,12 @@ export async function updateDeck(id: string, input: DeckInput): Promise<Deck> {
   const deck: Deck = { ...input, id };
   decks[index] = deck;
   return deck;
+}
+
+// fake server: wait, then remove the deck with this id
+export async function deleteDeck(id: string): Promise<void> {
+  await wait(400);
+  const index = decks.findIndex((deck) => deck.id === id);
+  if (index === -1) throw new Error("Deck not found");
+  decks.splice(index, 1);
 }

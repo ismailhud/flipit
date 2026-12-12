@@ -38,6 +38,7 @@ export default function HomeScreen() {
   const status = useDecksStore((s) => s.status);
   const load = useDecksStore((s) => s.load);
   const refreshDecks = useDecksStore((s) => s.refresh);
+  const deleteDeck = useDecksStore((s) => s.deleteDeck);
 
   // local: only this screen needs them
   const [refreshing, setRefreshing] = useState(false);
@@ -50,9 +51,12 @@ export default function HomeScreen() {
     setRefreshing(false);
   }
 
-  function removeDeck(id: string) {
-    // Task 4 replaces this with the store's deleteDeck action
-    console.log("delete", id);
+  async function removeDeck(id: string) {
+    try {
+      await deleteDeck(id);
+    } catch {
+      Alert.alert("Could not delete", "Please try again.");
+    }
   }
 
   function confirmDelete(deck: Deck) {
