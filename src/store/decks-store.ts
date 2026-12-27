@@ -4,11 +4,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export type DecksStatus = "idle" | "loading" | "error" | "ready";
-
 type DecksState = {
   decks: Deck[];
-  status: DecksStatus; // Task 5 replaces this with a hydrated flag
+  hydrated: boolean; // true once the saved decks are read back from the device
   addDeck: (input: DeckInput) => Deck;
   updateDeck: (id: string, input: DeckInput) => void;
   deleteDeck: (id: string) => void;
@@ -19,7 +17,7 @@ export const useDecksStore = create<DecksState>()(
   persist(
     (set) => ({
       decks: sampleDecks,
-      status: "ready",
+      hydrated: false,
 
       // every change makes a new array: spread, map and filter, never push or splice
       addDeck: (input) => {
@@ -45,9 +43,13 @@ export const useDecksStore = create<DecksState>()(
     {
       name: "flipit-decks",
       storage: createJSONStorage(() => AsyncStorage),
-      // save only the data, never the actions or the status
+      // save only the data, never the actions or the hydrated flag
       partialize: (state) => ({ decks: state.decks }),
       version: 1,
+      // runs after the saved decks are read back (or there were none)
+      onRehydrateStorage: () => () => {
+        useDecksStore.setState({ hydrated: true });
+      },
     },
   ),
 );

@@ -17,23 +17,17 @@ const LEVELS: Mastery[] = ["new", "learning", "mastered"];
 
 export default function ProgressScreen() {
   const theme = useTheme();
-  // useShallow compares decks and status one by one, so a new object
+  // useShallow compares decks and hydrated one by one, so a new object
   // with the same values does not count as a change
-  const { decks, status } = useDecksStore(
-    useShallow((s) => ({ decks: s.decks, status: s.status })),
+  const { decks, hydrated } = useDecksStore(
+    useShallow((s) => ({ decks: s.decks, hydrated: s.hydrated })),
   );
 
-  if (status !== "ready") {
+  // the saved decks are still being read from the device
+  if (!hydrated) {
     return (
       <View style={styles.center}>
-        {status === "error" ? (
-          <EmptyState
-            title="Could not load decks"
-            message="Try again from the Decks tab."
-          />
-        ) : (
-          <ActivityIndicator size="large" color={theme.primary} />
-        )}
+        <ActivityIndicator size="large" color={theme.primary} />
       </View>
     );
   }

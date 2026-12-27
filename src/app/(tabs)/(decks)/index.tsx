@@ -33,7 +33,7 @@ export default function HomeScreen() {
 
   // shared data comes from the store, one selector per value
   const decks = useDecksStore((s) => s.decks);
-  const status = useDecksStore((s) => s.status);
+  const hydrated = useDecksStore((s) => s.hydrated);
   const deleteDeck = useDecksStore((s) => s.deleteDeck);
 
   // local: only this screen needs them
@@ -80,7 +80,7 @@ export default function HomeScreen() {
   );
 
   // 'idle' means loading has not started yet, so it gets the spinner too
-  if (status === "idle" || status === "loading") {
+  if (!hydrated) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.primary} />

@@ -22,7 +22,7 @@ export default function DeckDetailsScreen() {
   const router = useRouter();
   // read from the store: an edit shows up here at once, no reloading
   const deck = useDeck(id);
-  const status = useDecksStore((s) => s.status);
+  const hydrated = useDecksStore((s) => s.hydrated);
 
   function backToList() {
     // opened directly (new tab, deep link): there is no screen to go back to
@@ -34,7 +34,7 @@ export default function DeckDetailsScreen() {
   }
 
   // opened by address: wait for the first load before saying "not found"
-  if (status !== "ready") {
+  if (!hydrated) {
     return (
       <View style={styles.center}>
         <Stack.Screen options={{ title: "" }} />

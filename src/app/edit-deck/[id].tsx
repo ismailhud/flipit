@@ -13,7 +13,7 @@ export default function EditDeckScreen() {
   const theme = useTheme();
   const router = useRouter();
   const deck = useDeck(id);
-  const status = useDecksStore((s) => s.status);
+  const hydrated = useDecksStore((s) => s.hydrated);
   const updateDeck = useDecksStore((s) => s.updateDeck);
 
   function close() {
@@ -27,7 +27,7 @@ export default function EditDeckScreen() {
   const cancel = (
     <Stack.Screen
       options={{
-        title: deck || status !== "ready" ? "Edit deck" : "Not found",
+        title: deck || !hydrated ? "Edit deck" : "Not found",
         headerLeft: () => (
           <Pressable onPress={close} accessibilityRole="button" hitSlop={8}>
             <Text style={{ color: theme.primary, fontSize: FontSize.body }}>
@@ -41,7 +41,7 @@ export default function EditDeckScreen() {
 
   // opened by address: show the form only once the decks are loaded,
   // so it starts filled in instead of empty
-  if (status !== "ready") {
+  if (!hydrated) {
     return (
       <>
         {cancel}
