@@ -31,8 +31,9 @@ export default function NewDeckScreen() {
     }
   }
 
+  // addDeck saves at once now (no server), so there is nothing to wait for
   async function submit(values: DeckFormValues) {
-    await addDeck(toDeckInput(values));
+    addDeck(toDeckInput(values));
     close();
   }
 

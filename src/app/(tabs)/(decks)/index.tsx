@@ -2,7 +2,7 @@ import DeckCard from "@/components/DeckCard";
 import EmptyState from "@/components/EmptyState";
 import FilterChip from "@/components/FilterChip";
 import SummaryRow from "@/components/SummaryRow";
-import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useDecksStore } from "@/store/decks-store";
 import type { Deck, Mastery } from "@/types";
@@ -13,9 +13,7 @@ import {
   Alert,
   FlatList,
   Platform,
-  Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -36,27 +34,14 @@ export default function HomeScreen() {
   // shared data comes from the store, one selector per value
   const decks = useDecksStore((s) => s.decks);
   const status = useDecksStore((s) => s.status);
-  const load = useDecksStore((s) => s.load);
-  const refreshDecks = useDecksStore((s) => s.refresh);
   const deleteDeck = useDecksStore((s) => s.deleteDeck);
 
   // local: only this screen needs them
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("none");
 
-  async function refresh() {
-    setRefreshing(true);
-    await refreshDecks();
-    setRefreshing(false);
-  }
-
-  async function removeDeck(id: string) {
-    try {
-      await deleteDeck(id);
-    } catch {
-      Alert.alert("Could not delete", "Please try again.");
-    }
+  function removeDeck(id: string) {
+    deleteDeck(id);
   }
 
   function confirmDelete(deck: Deck) {
@@ -103,25 +88,6 @@ export default function HomeScreen() {
     );
   }
 
-  if (status === "error") {
-    return (
-      <View style={styles.center}>
-        <Text style={[styles.errorText, { color: theme.text }]}>
-          Could not load decks
-        </Text>
-        <Pressable
-          onPress={load}
-          accessibilityRole="button"
-          style={[styles.button, { backgroundColor: theme.primary }]}
-        >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-            Try again
-          </Text>
-        </Pressable>
-      </View>
-    );
-  }
-
   return (
     <FlatList
       key={columns}
@@ -140,8 +106,6 @@ export default function HomeScreen() {
           onLongPress={() => confirmDelete(item)}
         />
       )}
-      refreshing={refreshing}
-      onRefresh={refresh}
       ListHeaderComponent={
         <View style={styles.header}>
           <SummaryRow decks={decks} />
@@ -201,13 +165,6 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     padding: Spacing.lg,
   },
-  errorText: { fontSize: FontSize.title, fontWeight: "bold" },
-  button: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill,
-  },
-  buttonText: { fontSize: FontSize.body, fontWeight: "600" },
   header: { gap: Spacing.md },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
 });

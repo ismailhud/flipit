@@ -1,4 +1,4 @@
-import * as api from "@/data/api";
+import { sampleDecks } from "@/data/sample-decks";
 import type { Deck, DeckInput } from "@/types";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -8,58 +8,35 @@ export type DecksStatus = "idle" | "loading" | "error" | "ready";
 
 type DecksState = {
   decks: Deck[];
-  status: DecksStatus;
-  load: () => Promise<void>;
-  refresh: () => Promise<void>;
-  addDeck: (input: DeckInput) => Promise<Deck>;
-  updateDeck: (id: string, input: DeckInput) => Promise<void>;
-  deleteDeck: (id: string) => Promise<void>;
+  status: DecksStatus; // Task 5 replaces this with a hydrated flag
+  addDeck: (input: DeckInput) => Deck;
+  updateDeck: (id: string, input: DeckInput) => void;
+  deleteDeck: (id: string) => void;
 };
 
-// the only place that talks to the fake server; persist saves the decks on the device
+// the device is the source of truth: persist saves the decks on every change
 export const useDecksStore = create<DecksState>()(
   persist(
-    (set, get) => ({
-      decks: [],
-      status: "idle",
-
-      load: async () => {
-        if (get().status === "loading") return;
-        set({ status: "loading" });
-        try {
-          const decks = await api.fetchDecks();
-          set({ decks, status: "ready" });
-        } catch {
-          set({ status: "error" });
-        }
-      },
-
-      // pull-to-refresh: keep the old decks on screen if it fails
-      refresh: async () => {
-        try {
-          const decks = await api.fetchDecks();
-          set({ decks, status: "ready" });
-        } catch {
-          // keep what we have
-        }
-      },
+    (set) => ({
+      decks: sampleDecks,
+      status: "ready",
 
       // every change makes a new array: spread, map and filter, never push or splice
-      addDeck: async (input) => {
-        const deck = await api.saveDeck(input);
+      addDeck: (input) => {
+        const deck: Deck = { ...input, id: String(Date.now()) };
         set((state) => ({ decks: [deck, ...state.decks] }));
         return deck;
       },
 
-      updateDeck: async (id, input) => {
-        const updated = await api.updateDeck(id, input);
+      updateDeck: (id, input) => {
         set((state) => ({
-          decks: state.decks.map((deck) => (deck.id === id ? updated : deck)),
+          decks: state.decks.map((deck) =>
+            deck.id === id ? { ...input, id } : deck,
+          ),
         }));
       },
 
-      deleteDeck: async (id) => {
-        await api.deleteDeck(id);
+      deleteDeck: (id) => {
         set((state) => ({
           decks: state.decks.filter((deck) => deck.id !== id),
         }));
@@ -75,7 +52,7 @@ export const useDecksStore = create<DecksState>()(
   ),
 );
 
-// one deck by id, or undefined if it is not loaded or does not exist
+// one deck by id, or undefined if it does not exist
 export function useDeck(id: string): Deck | undefined {
   return useDecksStore((state) => state.decks.find((deck) => deck.id === id));
 }

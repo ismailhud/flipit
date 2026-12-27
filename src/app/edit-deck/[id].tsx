@@ -67,8 +67,9 @@ export default function EditDeckScreen() {
     );
   }
 
+  // updateDeck saves at once now (no server), so there is nothing to wait for
   async function submit(values: DeckFormValues) {
-    await updateDeck(id, toDeckInput(values, deck?.coverUrl));
+    updateDeck(id, toDeckInput(values, deck?.coverUrl));
     close();
   }
 
