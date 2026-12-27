@@ -45,13 +45,12 @@ The id and the cover image are filled in by the app, not by the user.
 
 ## Features
 
-- ✅ List of decks (fake API with mock data)
+- ✅ List of decks, starting with 5 sample decks
 - ✅ Deck details screen (`/deck/[id]`) opened from the list
 - ✅ About screen and a not-found screen for wrong addresses
 - ✅ Shared theme with light and dark mode
 - ✅ Responsive layout (1, 2 or 3 columns)
-- ✅ FlatList with header, empty, loading and error states
-- ✅ Pull-to-refresh
+- ✅ FlatList with header, empty and loading states
 - ✅ Filter and sort chips
 - ✅ Long press to delete a deck
 - ✅ Create and edit decks with one validated form (right keyboards, Next key, keyboard-safe layout, no double saves)
@@ -59,7 +58,8 @@ The id and the cover image are filled in by the app, not by the user.
 - 🔲 Quiz mode with card flip
 - ✅ Two tabs (Decks, Progress), each with its own Stack, and a New deck modal and an Edit deck modal
 - ✅ Progress tab with totals, cards by level and a link to the biggest deck
-- ✅ One Zustand store for the decks: loaded once, read with selectors on every screen, changed only through actions
+- ✅ One Zustand store for the decks: read with selectors on every screen, changed only through actions
+- ✅ Data saved on the device (Zustand `persist` + AsyncStorage): decks survive a restart, screens wait for hydration, Reset sample data on the About screen
 - 🔲 Login and data in Supabase
 - 🔲 Card photos and haptic feedback
 - 🔲 Android APK
@@ -69,18 +69,23 @@ The id and the cover image are filled in by the app, not by the user.
 | State            | What it is                                               | Used by                                           | Local or global                                 |
 | ---------------- | -------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
 | `decks`          | The array of decks                                       | Deck list, deck details, edit modal, Progress tab | **Global** (store)                              |
-| `status`         | `'idle' \| 'loading' \| 'error' \| 'ready'` of the decks | Deck list, deck details, edit modal, Progress tab | **Global** (store)                              |
+| `hydrated`       | Whether the saved decks are read back from the device    | Deck list, deck details, edit modal, Progress tab | **Global** (store), not saved                   |
 | `filter`         | Chosen mastery chip                                      | Deck list                                         | Local                                           |
 | `sort`           | Chosen sort chip                                         | Deck list                                         | Local                                           |
-| `refreshing`     | Pull-to-refresh spinner                                  | Deck list                                         | Local                                           |
 | `listWidth`      | Measured list width for the columns                      | Deck list                                         | Local                                           |
 | `values`         | Text, choice and switch values of the form               | Deck form                                         | Local                                           |
 | `submitted`      | Whether Save was pressed once (shows errors)             | Deck form                                         | Local                                           |
 | `saving`         | Save in progress (blocks double taps)                    | Deck form                                         | Local                                           |
+| `status`         | `'idle' \| 'loading' \| 'error' \| 'ready'` of the decks | Deck list, deck details, edit modal, Progress tab | Removed in Lab 11: replaced by `hydrated`       |
+| `refreshing`     | Pull-to-refresh spinner                                  | Deck list                                         | Removed in Lab 11: no server to refresh from    |
 | `attempt`        | Retry counter for loading                                | Deck list                                         | Removed: Try again calls the store's `load`     |
 | `deck` (details) | Copy of one deck, re-read on focus                       | Deck details                                      | Removed: read from the store with `useDeck(id)` |
 
 Only data that more than one screen needs is global. Everything else stays in the screen that uses it.
+
+### Why one selector must not return a new object
+
+`useDecksStore((s) => ({ decks: s.decks, hydrated: s.hydrated }))` builds a new object on every call, and Zustand compares the result with `===`, so it always looks changed and re-renders forever ("Maximum update depth exceeded"). Selecting one value per selector, or wrapping the selector in `useShallow` so the fields are compared one by one, fixes it.
 
 ### Why one selector must not return a new object
 
