@@ -85,3 +85,19 @@ Only data that more than one screen needs is global. Everything else stays in th
 ### Why one selector must not return a new object
 
 `useDecksStore((s) => ({ decks: s.decks, status: s.status }))` builds a new object on every call, and Zustand compares the result with `===`, so it always looks changed and re-renders forever ("Maximum update depth exceeded"). Selecting one value per selector, or wrapping the selector in `useShallow` so the fields are compared one by one, fixes it.
+
+## Saved on the device
+
+The decks are saved on the device with the Zustand `persist` middleware and AsyncStorage, under the key `flipit-decks`, so they are still there after the app is closed.
+
+| State                              | Saved?  | Why                                                                       |
+| ---------------------------------- | ------- | ------------------------------------------------------------------------- |
+| `decks`                            | **Yes** | The user created, edited or deleted them and expects them after a restart |
+| Totals and Progress numbers        | No      | Derived: calculated from `decks` on every render                          |
+| Filtered and sorted list           | No      | Derived from `decks`, `filter` and `sort`                                 |
+| `filter`, `sort`                   | No      | Only for the deck list screen while it is open                            |
+| `listWidth`                        | No      | Measured again on every start                                             |
+| Form values, `submitted`, `saving` | No      | Only for the form while it is open                                        |
+| `hydrated`                         | No      | A flag for "saved decks are read back", always `false` at start           |
+
+Nothing secret is stored: AsyncStorage is not encrypted, so passwords or tokens would never go here.
