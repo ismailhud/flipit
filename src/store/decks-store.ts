@@ -10,6 +10,7 @@ type DecksState = {
   addDeck: (input: DeckInput) => Deck;
   updateDeck: (id: string, input: DeckInput) => void;
   deleteDeck: (id: string) => void;
+  resetDecks: () => Promise<void>;
 };
 
 // the device is the source of truth: persist saves the decks on every change
@@ -38,6 +39,13 @@ export const useDecksStore = create<DecksState>()(
         set((state) => ({
           decks: state.decks.filter((deck) => deck.id !== id),
         }));
+      },
+
+      // delete the saved copy, then start again from the sample decks
+      // (persist saves the sample decks again right after the set)
+      resetDecks: async () => {
+        await useDecksStore.persist.clearStorage();
+        set({ decks: sampleDecks });
       },
     }),
     {
